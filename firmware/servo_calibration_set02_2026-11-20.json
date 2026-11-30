@@ -1,4 +1,6 @@
 {
+  "aircraft_id": 1,
+  "calibration_batch": 2,
   "calibration_set": "set02_2026-11-20",
   "carrier": "V1.1",
   "created_date": "2026-11-20",
@@ -116,5 +118,5 @@
     "board_hostname": "maixcam2-e1fa",
     "remote_run_directory": "/root/servo-set02-identify-20261120/run-t8kjtfmr"
   },
-  "note": "第二批四个舵机的独立校准记录。null 表示尚未确认；1500 us 仅作识别动作的参考值。"
+  "note": "1号飞行器的第二批四个舵机独立校准记录，飞行器归属由用户于2026-11-30确认。null 表示尚未确认；1500 us 仅作识别动作的参考值。"
 }
