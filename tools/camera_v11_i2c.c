@@ -1,7 +1,8 @@
 #define _GNU_SOURCE
 /* MaixPy 4.12.5 camera process adapter for the V1.1 carrier's FPC2.
  * Camera discovery and sensor I/O open i2c-0 by default. FPC2 uses i2c-7,
- * and multimedia initialization resets A8/A9, so reapply mux on each open.
+ * and multimedia initialization resets A8/A9, so reapply mux on each open,
+ * including native I2C7 opens after the sensor callback bus is corrected.
  * The supervising run_camera_v11.py restores the original pad registers. */
 #include <fcntl.h>
 #include <errno.h>
@@ -63,7 +64,7 @@ static int file_mode_needed(int flags)
 static int routed_openat(int dirfd, const char *path, int flags, mode_t mode)
 {
     const char *routed = camera_path(path);
-    if (routed != path && prepare_camera_i2c7() != 0)
+    if (routed != NULL && strcmp(routed, "/dev/i2c-7") == 0 && prepare_camera_i2c7() != 0)
         return -1;
     return (int)syscall(SYS_openat, dirfd, routed, flags, mode);
 }

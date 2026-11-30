@@ -25,7 +25,10 @@ I2C0 `lost arbitration`，读取首帧失败。改用 I2C7 后能够读出 OS04A
 后续传感器寄存器访问报 `Remote I/O error`。
 
 适配库拦截独立摄像头进程的 `open/open64/openat/openat64`，将精确路径
-`/dev/i2c-0` 转到 `/dev/i2c-7`。每次打开时检查并补回 A8/A9 的 I2C7 复用。
+`/dev/i2c-0` 转到 `/dev/i2c-7`。每次打开 I2C7 时检查并补回 A8/A9 的 I2C7 复用。
+此外，在 OS04A10 注册传感器时，将它的总线设置回调从 I2C0 改为 I2C7，
+使 ISP 后台提交的寄存器表也使用正确总线。仅重定向 `open()` 可以初始化和取帧，
+但不能保证后台曝光、增益及 LCG 设置到达传感器；必须结合寄存器读回验证。
 该进程内所有打开 I2C0 的操作都会经过这条重定向，因此本工具用于独立取帧。
 系统 `/dev/i2c-*` 节点和启动配置保持原有设置，适配随子进程结束而卸载。
 
@@ -35,11 +38,13 @@ I2C0 `lost arbitration`，读取首帧失败。改用 I2C7 后能够读出 OS04A
 
 ## 构建和上传
 
-开发机指定 AArch64 编译器后运行。板卡本地构建可使用 `CC=gcc`。
+开发机指定 AArch64 编译器和板端匹配的 MSP V3.0.0_20250319114413 SDK 后运行。
+默认从 `$HOME/maix/MaixCDK/dl/extracted/maixcam2_msp_srcs/` 查找该 SDK；
+其他位置通过 `AX_MSP_DIR` 指定 SDK 根目录。板卡本地构建同样需要对应 SDK，可使用 `CC=gcc`。
 
 ```sh
 ARM_CC=/path/to/aarch64-none-linux-gnu-gcc bash tools/build_camera_v11.sh
-scp -r build_camera_v11 root@192.168.137.253:/root/camera-v11-20261120
+scp -r build_camera_v11 root@192.168.137.217:/root/camera-v11-20261120
 ```
 
 板端 root 终端执行，`--out` 每次使用新的目录。
@@ -62,6 +67,66 @@ python3 run_camera_v11.py --out /tmp/camera-v11-run01
 重新加载库后运行普通 `camera.Camera(640, 480, fps=30)` 即可通过 FPC2 取图。
 直接调用时应沿用运行入口的独占检查和退出恢复。升级 MaixPy 或更换传感器后重新验收。
 [MaixPy 摄像头 API](https://wiki.sipeed.com/maixpy/api/maix/camera.html)
+
+## MaixVision 持续预览
+
+运行包包含 `maixvision_camera_v11.py`，相机以 640×480 RGB888、请求 30 fps 持续读取；
+默认仅向 MaixVision 提交 320×240、最多 5 fps、JPEG 质量 60 的预览，持续运行至停止。
+每次启动固定使用手动曝光 2500 µs、LCG、模拟/数字/ISP 增益均为 1×，关闭自动曝光。
+在 MaixVision 连接板卡后，新建 Python 文件运行以下代码（路径为当前板端安装目录）：
+
+```python
+import runpy
+runpy.run_path('/root/camera-v11-20261120/maixvision_camera_v11.py', run_name='__main__')
+```
+
+启动入口在导入 MaixPy 前以 `LD_PRELOAD` 重新执行自身，保留 MaixVision 设置的环境、
+进程 PID 和标准流，加载 FPC2 的 I²C7 适配。运行时独占相机及相关测试锁，
+退出时关闭摄像头并恢复 A8/A9；程序不自动读取舵机校准或启动舵机。
+
+预览调用 `display.send_to_maixvision(frame)`，直接向 MaixVision 发送图像。
+它无需创建实体 `Display` 对象，适合当前未接屏幕的板卡。
+在 MaixVision 图像预览区查看，点击停止结束；图像区域处于暂停状态时点击恢复预览。
+实际显示帧率取决于网络、图像压缩和 MaixVision 设置。
+[官方图像发送说明](https://wiki.sipeed.com/maixpy/doc/en/vision/display.html)
+
+如果画面落后数秒，先停止程序、断开并重新连接 MaixVision，再启动预览，以清除旧连接的积压。
+优先使用 JPEG 预览。源码中的应用层发送限速与缩图降低流量，相机始终连续读取，
+没有在发送间隔内暂停采集。SDK WebSocket、服务端和客户端仍可能缓存，程序不保证端到端延迟上限。
+可使用 USB 有线网络与 Wi-Fi 作同配置对比，进一步区分链路和客户端显示问题。
+[官方 MaixVision 延迟说明](https://wiki.sipeed.com/maixpy/doc/en/faq.html)
+
+需调整画质和帧率时，在上述 `runpy` 调用前设置 `MAIXCAM2_PREVIEW_WIDTH`、
+`MAIXCAM2_PREVIEW_HEIGHT`、`MAIXCAM2_PREVIEW_FPS`、`MAIXCAM2_PREVIEW_JPEG_QUALITY` 环境变量。
+质量范围 51–100，帧率不超过 30 fps，预览尺寸不超过 640×480；提高参数会增加流量。
+
+### 手动曝光与增益验证（2026-11-28）
+
+`camera_v11_isp.so` 使用匹配的 MSP 头文件编译，通过官方 ISP API 设置手动参数；
+LCG 切换所需的成组寄存器操作仍由原厂传感器驱动完成。启动时检查芯片 ID、MSP 版本，
+并等待 ISP 状态和传感器寄存器读回一致后开始预览；结束前再检查一次。
+该桥接库由 `camera_v11_manual.py` 加载，不修改系统摄像头库。
+
+在 `192.168.137.217` 的 OS04A10 上验证：
+
+| 参数 | 请求值 | 实机读回 |
+|---|---|---|
+| 曝光 | 2500 µs | SDK 2490 µs；传感器 245 行 |
+| 转换增益 | LCG | ISP LCG=1；`0x376c=0x74`，LCG 位为 `0x70` |
+| 模拟增益 | 1× | ISP Q10=1024；`0x3508/09=0x01/0x00` |
+| 数字增益 | 1× | ISP Q10=1024；`0x350a/b/c=0x01/0x00/0x00` |
+| ISP 增益 | 1× | ISP Q10=1024 |
+| 自动曝光 | 关闭 | `nEnable=0` |
+
+曝光需要按传感器行时序量化。当前 HTS=732，按 24 MHz XCLK 及 PLL 寄存器推算
+SCLK=72 MHz，单行约 10.167 µs；结合原厂 SDR 的 0.3 行偏移，245 行约为 2493.9 µs。
+因此 2500 µs 是请求值，不代表硬件能够精确积分 2500 µs。程序允许一行以内的量化误差，
+并在 `CAMERA_MANUAL`、`PREVIEW_END` 日志中输出实际值及 `verified` 验证结果。
+固定短曝光和 1× 增益时，画面亮度依赖现场照明，不再由自动曝光补偿。
+
+完整预览入口的有界实测通过：连续读取 90 帧、提交 13 次预览，开始和结束时手动参数及
+上述传感器寄存器一致，`verified=true`，退出后 A8/A9 恢复。该检查在无 IDE 客户端时
+运行，验证采集和参数生效；MaixVision 客户端的实际显示延迟需在连接后另行观察。
 
 ## 2026-11-20 实机记录
 
