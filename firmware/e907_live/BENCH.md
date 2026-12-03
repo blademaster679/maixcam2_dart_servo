@@ -19,7 +19,7 @@ JSON 中的 `aircraft_id` 表示飞行器编号，`calibration_batch` 表示原�
 
 | 底板丝印 | 逻辑通道 | 1号飞行器（第二批）位置 | 1号飞行器中位 / µs | 2号飞行器（第一批）位置 | 2号飞行器中位 / µs |
 |---|---:|---|---:|---|---:|
-| 0 | 4 | 左上 | 1520 | 左上 | 1530 |
+| 0 | 4 | 左上 | 1420 | 左上 | 1530 |
 | 1 | 3 | 左下 | 1440 | 右下 | 1570 |
 | 7 | 1 | 右下 | 1440 | 左下 | 1580 |
 | 6 | 2 | 右上 | 1570 | 右上 | 1450 |
@@ -42,22 +42,26 @@ JSON 中的 `aircraft_id` 表示飞行器编号，`calibration_batch` 表示原�
 ```sh
 ./e907_live_probe --identify-ports e907_servo.bin
 # 第二批 0 口固定在用户确认中位，Ctrl+C 结束
-./e907_live_probe --hold-servo 4 e907_servo.bin --pulse-us 1520
+./e907_live_probe --hold-servo 4 e907_servo.bin --pulse-us 1420
 ```
 
 2026-11-24，第二批四路中位更新为 0/1/7/6 口对应 1520/1440/1440/1570 µs，
 原值保留在各路 `neutral_history` 中。板端工具已恢复至 `/root/servo-tools`。
-以下每次选择一条执行；运行中的保持命令需结束后再用新脉宽启动：
+
+2026-12-03，1号飞行器（第二批）0口中位由 1520 µs 更新为 **1420 µs**，
+旧值及其确认日期已存入 `neutral_history`；当前 0/1/7/6 口中位为
+**1420/1440/1440/1570 µs**。以下按当前中位每次选择一条执行；
+运行中的保持命令需结束后再用新脉宽启动：
 
 ```sh
 cd /root/servo-tools
-./e907_live_probe --hold-servo 4 e907_servo.bin --pulse-us 1520
+./e907_live_probe --hold-servo 4 e907_servo.bin --pulse-us 1420
 ./e907_live_probe --hold-servo 3 e907_servo.bin --pulse-us 1440
 ./e907_live_probe --hold-servo 1 e907_servo.bin --pulse-us 1440
 ./e907_live_probe --hold-servo 2 e907_servo.bin --pulse-us 1570
 ```
 
-同日恢复工具后，`REFUSED: PWM0/PWM1 not idle` 的占用来源为系统
+2026-11-24 恢复工具后，`REFUSED: PWM0/PWM1 not idle` 的占用来源为系统
 `launcher.service`：背光通过 sysfs 请求并启用了 PWM0 控制器的第 3 通道，
 周期 100000 ns、占空时间 47500 ns。加载器需要独占 PWM0/PWM1 两个控制器，
 因此即使舵机对应通道未启用，也会拒绝运行。

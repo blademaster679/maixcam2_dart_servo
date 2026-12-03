@@ -14,10 +14,10 @@
       "soc_pin": "A24",
       "h2_signal_pin": 12,
       "position": "左上角",
-      "neutral_us": 1520,
-      "offset_from_1500_us": 20,
+      "neutral_us": 1420,
+      "offset_from_1500_us": -80,
       "confirmed_by": "user",
-      "confirmed_date": "2026-11-24",
+      "confirmed_date": "2026-12-03",
       "angle_calibration": null,
       "position_confirmed_by": "user",
       "position_confirmed_date": "2026-11-20",
@@ -27,6 +27,12 @@
           "offset_from_1500_us": -60,
           "confirmed_by": "user",
           "confirmed_date": "2026-11-20"
+        },
+        {
+          "neutral_us": 1520,
+          "offset_from_1500_us": 20,
+          "confirmed_by": "user",
+          "confirmed_date": "2026-11-24"
         }
       ]
     },
