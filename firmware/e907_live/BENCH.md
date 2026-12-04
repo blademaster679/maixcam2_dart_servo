@@ -22,8 +22,8 @@ JSON 中的 `aircraft_id` 表示飞行器编号，`calibration_batch` 表示原�
 |---|---:|---|---:|---|---:|
 | 0 | 4 | 左上 | 1420 | 左上 | 1580 |
 | 1 | 3 | 左下 | 1440 | 左下 | 1580 |
-| 7 | 1 | 右下 | 1440 | 右下 | 1450 |
-| 6 | 2 | 右上 | 1570 | 右上 | 1435 |
+| 7 | 1 | 右下 | 1580 | 右下 | 1450 |
+| 6 | 2 | 右上 | 1500 | 右上 | 1435 |
 
 ### 二号飞行器重新装配后的中位校准（2026-12-04）
 
@@ -82,16 +82,20 @@ cd /root/servo-set02-identify-20261120
 原值保留在各路 `neutral_history` 中。板端工具已恢复至 `/root/servo-tools`。
 
 2026-12-03，1号飞行器（第二批）0口中位由 1520 µs 更新为 **1420 µs**，
-旧值及其确认日期已存入 `neutral_history`；当前 0/1/7/6 口中位为
-**1420/1440/1440/1570 µs**。以下按当前中位每次选择一条执行；
+旧值及其确认日期已存入 `neutral_history`；当时 0/1/7/6 口中位为
+**1420/1440/1440/1570 µs**。
+
+2026-12-05，1号飞行器7口中位由 1440 µs 更新为 **1580 µs**，6口由 1570 µs
+更新为 **1500 µs**，旧值及其确认日期保留在各路 `neutral_history` 中。
+当前 0/1/7/6 口中位为 **1420/1440/1580/1500 µs**。以下按当前中位每次选择一条执行；
 运行中的保持命令需结束后再用新脉宽启动：
 
 ```sh
 cd /root/servo-tools
 ./e907_live_probe --hold-servo 4 e907_servo.bin --pulse-us 1420
 ./e907_live_probe --hold-servo 3 e907_servo.bin --pulse-us 1440
-./e907_live_probe --hold-servo 1 e907_servo.bin --pulse-us 1440
-./e907_live_probe --hold-servo 2 e907_servo.bin --pulse-us 1570
+./e907_live_probe --hold-servo 1 e907_servo.bin --pulse-us 1580
+./e907_live_probe --hold-servo 2 e907_servo.bin --pulse-us 1500
 ```
 
 2026-11-24 恢复工具后，`REFUSED: PWM0/PWM1 not idle` 的占用来源为系统
