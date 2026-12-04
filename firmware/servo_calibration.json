@@ -2,15 +2,27 @@
   "aircraft_id": 2,
   "calibration_batch": 1,
   "carrier": "V1.1",
-  "view_reference": "以用户确认舵机位置时提供的底板三维视图的观察方向为准",
+  "view_reference": "以用户于2026-12-04确认的二号飞行器重新装配后的朝向为准，与一号飞行器一致：0口左上、1口左下、7口右下、6口右上",
+  "view_reference_history": [
+    {
+      "view_reference": "以用户确认舵机位置时提供的底板三维视图的观察方向为准",
+      "superseded_date": "2026-12-04"
+    }
+  ],
+  "assembly_updated_date": "2026-12-04",
+  "neutral_calibration_status": "confirmed",
+  "board_ip": "192.168.137.23",
+  "board_ip_confirmed_date": "2026-12-04",
   "frequency_hz": 333,
   "ports": {
     "0": {
       "position": "左上角",
-      "neutral_us": 1530,
-      "offset_from_1500_us": 30,
+      "position_confirmed_by": "user",
+      "position_confirmed_date": "2026-12-04",
+      "neutral_us": 1580,
+      "offset_from_1500_us": 80,
       "confirmed_by": "user",
-      "confirmed_date": "2026-11-22",
+      "confirmed_date": "2026-12-04",
       "angle_calibration": {
         "reference_pulse_us": 1580,
         "observed_point": {
@@ -115,7 +127,7 @@
         },
         "valid_for_current_neutral": false,
         "requires_revalidation": true,
-        "note": "历史角度实测以 1580 µs 中位为基准；2026-11-22 中位更新为 1530 µs，原角度对应值保留为历史数据，当前安装需重新验证角度与脉宽关系。"
+        "note": "历史角度实测以 1580 µs 中位为基准；2026-11-22 中位更新为 1530 µs，原角度对应值保留为历史数据。2026-12-04 重新装配后用户重新确认0口中位为1580 µs；装配发生变化，原角度与脉宽关系仍需重新验证。"
       },
       "neutral_history": [
         {
@@ -123,46 +135,90 @@
           "offset_from_1500_us": 80,
           "confirmed_by": "user",
           "confirmed_date": "2026-11-13"
+        },
+        {
+          "neutral_us": 1530,
+          "offset_from_1500_us": 30,
+          "confirmed_by": "user",
+          "confirmed_date": "2026-11-22",
+          "position": "左上角",
+          "archived_date": "2026-12-04",
+          "reason": "重新装配前的中位记录"
         }
       ]
     },
     "6": {
       "position": "右上角",
-      "neutral_us": 1450,
-      "offset_from_1500_us": -50,
+      "position_confirmed_by": "user",
+      "position_confirmed_date": "2026-12-04",
+      "neutral_us": 1435,
+      "offset_from_1500_us": -65,
       "confirmed_by": "user",
-      "confirmed_date": "2026-11-22",
+      "confirmed_date": "2026-12-04",
       "neutral_history": [
         {
           "neutral_us": 1520,
           "offset_from_1500_us": 20,
           "confirmed_by": "user",
           "confirmed_date": "2026-11-13"
+        },
+        {
+          "neutral_us": 1450,
+          "offset_from_1500_us": -50,
+          "confirmed_by": "user",
+          "confirmed_date": "2026-11-22",
+          "position": "右上角",
+          "archived_date": "2026-12-04",
+          "reason": "重新装配前的中位记录"
         }
       ]
     },
     "7": {
+      "position": "右下角",
+      "position_confirmed_by": "user",
+      "position_confirmed_date": "2026-12-04",
+      "neutral_us": 1450,
+      "offset_from_1500_us": -50,
+      "confirmed_by": "user",
+      "confirmed_date": "2026-12-04",
+      "neutral_history": [
+        {
+          "neutral_us": 1580,
+          "offset_from_1500_us": 80,
+          "confirmed_by": "user",
+          "confirmed_date": "2026-11-13",
+          "position": "左下角",
+          "archived_date": "2026-12-04",
+          "reason": "重新装配前的中位记录"
+        }
+      ]
+    },
+    "1": {
       "position": "左下角",
+      "position_confirmed_by": "user",
+      "position_confirmed_date": "2026-12-04",
       "neutral_us": 1580,
       "offset_from_1500_us": 80,
       "confirmed_by": "user",
-      "confirmed_date": "2026-11-13"
-    },
-    "1": {
-      "position": "右下角",
-      "neutral_us": 1570,
-      "offset_from_1500_us": 70,
-      "confirmed_by": "user",
-      "confirmed_date": "2026-11-22",
+      "confirmed_date": "2026-12-04",
       "neutral_history": [
         {
           "neutral_us": 1450,
           "offset_from_1500_us": -50,
           "confirmed_by": "user",
           "confirmed_date": "2026-11-13"
+        },
+        {
+          "neutral_us": 1570,
+          "offset_from_1500_us": 70,
+          "confirmed_by": "user",
+          "confirmed_date": "2026-11-22",
+          "position": "右下角",
+          "archived_date": "2026-12-04",
+          "reason": "重新装配前的中位记录"
         }
       ]
     }
   },
-  "note": "2号飞行器的第一批舵机校准记录，飞行器归属由用户于2026-11-30确认；null 表示尚未确认。现有测试程序不会自动读取此文件。"
+  "note": "2号飞行器的第一批舵机校准记录，飞行器归属由用户于2026-11-30确认。2026-12-04 重新装配，位置按用户最新确认更新；用户重新确认0/1/7/6口中位为1580/1580/1450/1435 µs。旧中位连同旧位置保留在各路 neutral_history 中。null 表示尚未确认，1500 us 仅为本轮校准的起始参考值。现有测试程序不会自动读取此文件。"
 }
