@@ -1,6 +1,6 @@
 # E907 测试日志与 CSV 采集
 
-V1.1 日志新增 `BENCH_META,carrier,V1.1`（裸机）或 `SERVO_META,carrier,V1.1`（RT-Thread）。采集器按该字段将舵机 1/2/3/4 映射为 PWM7/6/1/0；无板型字段的历史日志默认 V1，并在 metadata.json 中注明。板型记录必须位于首条命令前，不能截掉后再按默认映射转换。
+内部 V1.1 固件日志新增 `BENCH_META,carrier,V1.1`（裸机）或 `SERVO_META,carrier,V1.1`（RT-Thread）。采集器按该字段将舵机 1/2/3/4 映射为 PWM7/6/1/0；该字段记录的是软件适配映射，不检测实际载板版本。没有板型字段的历史日志默认按 V1 解析，并在 `metadata.json` 中注明；板型记录必须位于首条命令前，不能截掉后再按默认映射转换。这里的内部 V1.1 不等于外部 V1.1（内部 V1.2 的导出映射）。
 
 ## 新记录（本次修复后）
 
@@ -42,10 +42,10 @@ CSV 前十列保持旧格式，追加 `source,mask,submit_monotonic_ns,checked_m
 
 仅有 `PASS` 不标记 complete；识别 `BENCH_END,0`、历史 `EXIT_STATUS 0` 或兼容的 `SERVO_END` 结束记录。解析错误、非零命令结果、采集中断或末尾残缺行会使 complete=false。原始日志保留结束记录之后的恢复/检查文本。请结合 complete、exit_code、rejected_records 判断采集结果，不能只看 CSV 是否存在。
 
-`--bec-v` 为兼容保留的选项名，只能填操作者在插头处实际测得的电压，不证明电路存在 BEC。未提供时 measured_voltage_v=null。V1 舵机正极接 VBATT，上游稳压情况未核实。
+`--bec-v` 为兼容保留的选项名，只能填操作者在插头处实际测得的电压，不证明电路存在 BEC。未提供时 `measured_voltage_v=null`。本句的“V1 舵机正极接 VBATT、上游稳压情况未核实”只描述旧 V1 历史记录，不代表内部 V1.2；该版供电拓扑见仓库 README 的版本说明。
 
 ## 部署和证据范围
 
 本次修复后的加载器已重新交叉编译，但未上传/运行；需重新上传 `build_e907_live/e907_live_probe` 后才产生新格式。不需要改变小核共享内存 ABI。旧日志保持原样，原有实机通过结论不自动扩展到新日志实现。
 
-新增 collector_protocol 回归覆盖实际历史日志（9/36 行）、四路展开、时间字段、tick 回绕原值、旧 SERVO、失败/残缺输入及结束判定。最新本地测试为 5/5；历史报告中的 3/3、4/4 保留其当时含义。
+本页记录的 collector_protocol 回归覆盖实际历史日志（9/36 行）、四路展开、时间字段、tick 回绕原值、旧 SERVO、失败/残缺输入及结束判定，测试结果为 5/5；历史报告中的 3/3、4/4 保留其当时含义。
