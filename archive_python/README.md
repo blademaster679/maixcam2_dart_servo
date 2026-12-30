@@ -1,3 +1,9 @@
+## 归档说明（2026-12-26）
+
+本文件是旧 Python 台架/采集工具的历史说明，不是当前台架工具入口；当前 C++ 工具、验证范围与运行入口见上级 `README.md` 的“目录与验证状态”“Windows：现在可以运行的C++程序”“MaixCAM2 大核：MaixCDK C++台架”及“E907”章节。旧 B2/B3、PWM4/5 映射不适用于内部 V1.1；当前映射见 `../firmware/V1_1_WIRING.md`。以下正文完整保留作历史记录。
+
+证据：`仿真/maixcam2_dart_servo/README.md:117-129,169-222`；`仿真/maixcam2_dart_servo/firmware/V1_1_WIRING.md:1-15`。
+
 # MaixCAM2 四舵机台架测试与视频实测记录
 
 这套代码针对 PTK 7350 MG-D：默认 333 Hz、1500 µs 中位，四通道依次测试。分为 **E907 小核 C 固件**与**Linux/MaixPy 台架程序**，两者只能选一个控制 PWM。Python 台架程序不是小核固件。
